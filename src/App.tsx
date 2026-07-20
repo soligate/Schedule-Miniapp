@@ -6,6 +6,7 @@ import TelegramSimulator from './components/TelegramSimulator';
 import ClientView from './components/ClientView';
 import AdminView from './components/AdminView';
 import { Shield, Sparkles, Loader2 } from 'lucide-react';
+import { safeStorage } from './lib/storage';
 
 const SEED_SERVICES: SalonService[] = [
   {
@@ -99,10 +100,10 @@ export default function App() {
 
   // Load cache from localStorage
   const loadCachedData = () => {
-    const cachedServices = localStorage.getItem('salon_services_cache');
-    const cachedBookings = localStorage.getItem('salon_bookings_cache');
-    const cachedDiscounts = localStorage.getItem('salon_discounts_cache');
-    const cachedProfile = localStorage.getItem('salon_user_cache');
+    const cachedServices = safeStorage.getItem('salon_services_cache');
+    const cachedBookings = safeStorage.getItem('salon_bookings_cache');
+    const cachedDiscounts = safeStorage.getItem('salon_discounts_cache');
+    const cachedProfile = safeStorage.getItem('salon_user_cache');
 
     if (cachedServices) setServices(JSON.parse(cachedServices));
     if (cachedBookings) setBookings(JSON.parse(cachedBookings));
@@ -135,7 +136,7 @@ export default function App() {
         loadedServices = SEED_SERVICES;
       }
       setServices(loadedServices);
-      localStorage.setItem('salon_services_cache', JSON.stringify(loadedServices));
+      safeStorage.setItem('salon_services_cache', JSON.stringify(loadedServices));
 
       // 2. Fetch Discounts
       const discountsSnap = await getDocs(collection(db, 'discounts'));
@@ -152,7 +153,7 @@ export default function App() {
         loadedDiscounts = SEED_DISCOUNTS;
       }
       setDiscounts(loadedDiscounts);
-      localStorage.setItem('salon_discounts_cache', JSON.stringify(loadedDiscounts));
+      safeStorage.setItem('salon_discounts_cache', JSON.stringify(loadedDiscounts));
 
       // 3. Fetch Bookings (filtered by user unless admin)
       if (user) {
@@ -177,7 +178,7 @@ export default function App() {
         // Sort by dateTime descending
         loadedBookings.sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
         setBookings(loadedBookings);
-        localStorage.setItem('salon_bookings_cache', JSON.stringify(loadedBookings));
+        safeStorage.setItem('salon_bookings_cache', JSON.stringify(loadedBookings));
       }
 
     } catch (error) {
@@ -191,6 +192,22 @@ export default function App() {
   // Auth initialization
   useEffect(() => {
     testConnection();
+
+    // Check if running inside real Telegram WebApp
+    let tgUser: any = null;
+    try {
+      const tg = (window as any).Telegram?.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.initDataUnsafe?.user) {
+          tgUser = tg.initDataUnsafe.user;
+          console.log('Loaded user from Telegram WebApp:', tgUser);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to initialize Telegram WebApp API:', e);
+    }
 
     // Monitor connectivity
     const goOnline = () => {
@@ -209,21 +226,28 @@ export default function App() {
     loadCachedData();
 
     // Load or generate local persistent guest profile
-    let cachedProfile = localStorage.getItem('salon_user_cache');
+    let cachedProfile = safeStorage.getItem('salon_user_cache');
     let profile: UserProfile;
     if (cachedProfile) {
       profile = JSON.parse(cachedProfile);
+      // If we got fresh details from Telegram that weren't in cache, update them
+      if (tgUser && !profile.id.startsWith('tg_')) {
+        profile.id = 'tg_' + tgUser.id;
+        profile.name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
+        safeStorage.setItem('salon_user_cache', JSON.stringify(profile));
+      }
     } else {
-      const guestId = 'guest_' + Math.floor(100000 + Math.random() * 900000);
+      const guestId = tgUser ? 'tg_' + tgUser.id : 'guest_' + Math.floor(100000 + Math.random() * 900000);
+      const guestName = tgUser ? ([tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام') : 'کاربر گرامی';
       profile = {
         id: guestId,
-        name: 'کاربر گرامی',
+        name: guestName,
         email: '',
         phone: '',
         role: 'client',
         createdAt: new Date().toISOString(),
       };
-      localStorage.setItem('salon_user_cache', JSON.stringify(profile));
+      safeStorage.setItem('salon_user_cache', JSON.stringify(profile));
     }
 
     setUser({

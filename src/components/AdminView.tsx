@@ -3,6 +3,7 @@ import { db } from '../lib/firebase';
 import { doc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { SalonService, Booking, PromoDiscount, BookingStatus } from '../types';
 import { DollarSign, Calendar, Sparkles, Tag, Plus, Check, X, Shield, RefreshCw, Layers } from 'lucide-react';
+import { safeStorage } from '../lib/storage';
 
 interface AdminViewProps {
   services: SalonService[];
@@ -62,11 +63,11 @@ export default function AdminView({
           updatedAt: new Date().toISOString(),
         });
       } else {
-        const cachedRaw = localStorage.getItem('salon_bookings_cache');
+        const cachedRaw = safeStorage.getItem('salon_bookings_cache');
         if (cachedRaw) {
           const cached: Booking[] = JSON.parse(cachedRaw);
           const updated = cached.map((b) => (b.id === bookingId ? { ...b, status: newStatus } : b));
-          localStorage.setItem('salon_bookings_cache', JSON.stringify(updated));
+          safeStorage.setItem('salon_bookings_cache', JSON.stringify(updated));
         }
       }
 
@@ -112,7 +113,7 @@ export default function AdminView({
       if (!isOffline) {
         await setDoc(doc(db, 'services', finalServiceId), serviceData);
       } else {
-        const cachedRaw = localStorage.getItem('salon_services_cache');
+        const cachedRaw = safeStorage.getItem('salon_services_cache');
         const cached: SalonService[] = cachedRaw ? JSON.parse(cachedRaw) : [];
         const index = cached.findIndex((s) => s.id === finalServiceId);
         if (index > -1) {
@@ -120,7 +121,7 @@ export default function AdminView({
         } else {
           cached.unshift(serviceData);
         }
-        localStorage.setItem('salon_services_cache', JSON.stringify(cached));
+        safeStorage.setItem('salon_services_cache', JSON.stringify(cached));
       }
 
       setShowServiceModal(false);
@@ -152,11 +153,11 @@ export default function AdminView({
       if (!isOffline) {
         await setDoc(doc(db, 'services', service.id), updatedService);
       } else {
-        const cachedRaw = localStorage.getItem('salon_services_cache');
+        const cachedRaw = safeStorage.getItem('salon_services_cache');
         if (cachedRaw) {
           const cached: SalonService[] = JSON.parse(cachedRaw);
           const updated = cached.map((s) => (s.id === service.id ? updatedService : s));
-          localStorage.setItem('salon_services_cache', JSON.stringify(updated));
+          safeStorage.setItem('salon_services_cache', JSON.stringify(updated));
         }
       }
       await onRefreshData();
@@ -186,10 +187,10 @@ export default function AdminView({
       if (!isOffline) {
         await setDoc(doc(db, 'discounts', dId), discountData);
       } else {
-        const cachedRaw = localStorage.getItem('salon_discounts_cache');
+        const cachedRaw = safeStorage.getItem('salon_discounts_cache');
         const cached: PromoDiscount[] = cachedRaw ? JSON.parse(cachedRaw) : [];
         cached.unshift(discountData);
-        localStorage.setItem('salon_discounts_cache', JSON.stringify(cached));
+        safeStorage.setItem('salon_discounts_cache', JSON.stringify(cached));
       }
 
       setShowDiscountModal(false);
@@ -217,11 +218,11 @@ export default function AdminView({
       if (!isOffline) {
         await deleteDoc(doc(db, 'discounts', id));
       } else {
-        const cachedRaw = localStorage.getItem('salon_discounts_cache');
+        const cachedRaw = safeStorage.getItem('salon_discounts_cache');
         if (cachedRaw) {
           const cached: PromoDiscount[] = JSON.parse(cachedRaw);
           const updated = cached.filter((d) => d.id !== id);
-          localStorage.setItem('salon_discounts_cache', JSON.stringify(updated));
+          safeStorage.setItem('salon_discounts_cache', JSON.stringify(updated));
         }
       }
       await onRefreshData();

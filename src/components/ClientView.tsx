@@ -4,6 +4,7 @@ import { SalonService, Booking, PromoDiscount, ServiceCategory } from '../types'
 import { db } from '../lib/firebase';
 import { collection, addDoc, getDocs, doc, setDoc, query, where, serverTimestamp } from 'firebase/firestore';
 import { createGoogleCalendarEvent, createGoogleContact } from '../lib/googleApi';
+import { safeStorage } from '../lib/storage';
 
 interface ClientViewProps {
   user: any;
@@ -194,10 +195,10 @@ export default function ClientView({
           await setDoc(docRef, bookingDataToSave);
         } else {
           // If offline, save into localStorage local cache queue
-          const cachedBookingsRaw = localStorage.getItem('salon_bookings_cache');
+          const cachedBookingsRaw = safeStorage.getItem('salon_bookings_cache');
           const currentCached: Booking[] = cachedBookingsRaw ? JSON.parse(cachedBookingsRaw) : [];
           currentCached.unshift({ id: bookingId, ...bookingDataToSave });
-          localStorage.setItem('salon_bookings_cache', JSON.stringify(currentCached));
+          safeStorage.setItem('salon_bookings_cache', JSON.stringify(currentCached));
         }
 
         setPaymentStep('success');
