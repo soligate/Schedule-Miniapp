@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Information about a salon client or administrator",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The user's Firebase UID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The full name of the user"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The email address of the user"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "The contact phone number"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["client", "admin"],
+          "description": "The privilege level of the user"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["id", "name", "email", "phone", "role", "createdAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A beauty salon service (e.g. hair styling, skin care, nails)",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nameFa": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["skin", "hair", "nails"]
+        },
+        "descriptionFa": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "durationMin": {
+          "type": "integer"
+        },
+        "basePrice": {
+          "type": "integer"
+        },
+        "currentPrice": {
+          "type": "integer"
+        },
+        "discountPercent": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "nameFa", "category", "descriptionFa", "durationMin", "basePrice", "currentPrice", "discountPercent", "isActive"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A scheduled salon appointment",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "userPhone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "serviceId": {
+          "type": "string"
+        },
+        "serviceName": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"]
+        },
+        "pricePaid": {
+          "type": "integer"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid"]
+        },
+        "paymentMethod": {
+          "type": "string"
+        },
+        "googleEventId": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "userName", "userPhone", "serviceId", "serviceName", "category", "dateTime", "status", "pricePaid", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "Discount": {
+      "title": "Discount",
+      "description": "Special discount offers or promo codes",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "percent": {
+          "type": "integer"
+        },
+        "descriptionFa": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "isActive": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "code", "percent", "descriptionFa", "isActive"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles by UID"
+    },
+    "/services/{serviceId}": {
+      "schema": "Service",
+      "description": "Salon services"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Salon appointment bookings"
+    },
+    "/discounts/{discountId}": {
+      "schema": "Discount",
+      "description": "Special promo codes"
+    }
+  }
+}

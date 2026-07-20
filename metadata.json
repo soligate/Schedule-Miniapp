@@ -1,0 +1,6 @@
+{
+  "name": "Persian Beauty Salon App",
+  "description": "A Telegram Mini App for scheduling beauty salon appointments, syncing with Google Calendar and Contacts, viewing services and prices, tracking history, and receiving reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-gold-400: #d4af62;
+  --color-gold-500: #C5A059;
+  --color-gold-600: #8E733E;
+  --color-gold-700: #6b552d;
+}

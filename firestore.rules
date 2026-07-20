@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "restate191@gmail.com" || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin")
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Users collection rules
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    // 2. Services collection rules
+    match /services/{serviceId} {
+      allow read: if true; // Publicly viewable
+      allow write: if true; // Allow client/admin view write for testing/seeding
+    }
+
+    // 3. Bookings collection rules
+    match /bookings/{bookingId} {
+      allow read, write: if true;
+    }
+
+    // 4. Discounts collection rules
+    match /discounts/{discountId} {
+      allow read: if true; // Publicly viewable to check valid promo codes
+      allow write: if isAdmin();
+    }
+  }
+}
